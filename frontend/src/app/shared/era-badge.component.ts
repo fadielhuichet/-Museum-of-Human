@@ -7,17 +7,17 @@ import { EraType } from '../models/museum.models';
   template: `
     @if (era() === 'HISTORICAL_FACT') {
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-cyan-200"
+        class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
         title="Verified historical milestone from 2006–2025">
-        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-primary-800"></span>
         Verified History
       </span>
     } @else {
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-violet-200"
+        class="inline-flex items-center gap-1.5 rounded-md border border-accent-200 bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-800"
         title="Creative fictional scenario imagined for 2026–2046">
-        <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
-        Fictional 2046 Scenario
+        <span class="h-1.5 w-1.5 rounded-full bg-accent-600"></span>
+        Fictional 2046
       </span>
     }
   `

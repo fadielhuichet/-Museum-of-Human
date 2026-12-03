@@ -11,7 +11,7 @@ An interactive digital museum celebrating 40 years of human breakthroughs from *
 
 - **`/frontend`**: Angular 20 (standalone components, Signals, lazy-friendly routing), TypeScript, Tailwind CSS v4, Lucide icons, custom SVG impact charts.
 - **`/backend`**: Java 21 / Spring Boot 3.4 modular monolith, Spring Security + JWT authentication, JPA / Hibernate, PostgreSQL (plus `h2` local/test profile).
-- **`docker-compose.yml`**: PostgreSQL 16 database (`humanity2046`).
+- **`docker-compose.yml`**: PostgreSQL 16 database (`humanity2046`, mapped to host port `5433` to avoid colliding with any local Windows PostgreSQL on `5432`).
 
 ---
 
@@ -23,7 +23,7 @@ docker compose up -d
 ```
 
 ### 2. Start Backend (`/backend`)
-*(If running without Docker PostgreSQL, pass `--spring.profiles.active=h2`)*
+*(Requires Java 21+ / JDK 24 in `JAVA_HOME`. If running without Docker PostgreSQL, pass `--spring.profiles.active=h2`)*
 ```bash
 cd backend
 mvn spring-boot:run
