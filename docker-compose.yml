@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: humanity2046-postgres
+    environment:
+      POSTGRES_DB: humanity2046
+      POSTGRES_USER: museum
+      POSTGRES_PASSWORD: museum_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - humanity2046_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U museum -d humanity2046"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  humanity2046_pgdata:
