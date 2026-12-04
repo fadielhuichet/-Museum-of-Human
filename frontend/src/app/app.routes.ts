@@ -16,11 +16,6 @@ export const routes: Routes = [
       import('./pages/landing-page.component').then((m) => m.LandingPageComponent)
   },
   {
-    path: 'portal',
-    loadComponent: () =>
-      import('./pages/time-portal-page.component').then((m) => m.TimePortalPageComponent)
-  },
-  {
     path: 'museum',
     loadComponent: () =>
       import('./pages/museum-hub-page.component').then((m) => m.MuseumHubPageComponent)
@@ -36,24 +31,39 @@ export const routes: Routes = [
       import('./pages/discovery-detail-page.component').then((m) => m.DiscoveryDetailPageComponent)
   },
   {
-    path: 'simulator',
+    path: 'timeline',
     loadComponent: () =>
-      import('./pages/future-simulator-page.component').then((m) => m.FutureSimulatorPageComponent)
+      import('./pages/time-portal-page.component').then((m) => m.TimePortalPageComponent)
   },
   {
-    path: 'impact',
+    path: 'portal',
+    redirectTo: 'timeline',
+    pathMatch: 'full'
+  },
+  {
+    path: 'collections',
     loadComponent: () =>
-      import('./pages/impact-hall-page.component').then((m) => m.ImpactHallPageComponent)
+      import('./pages/collections-page.component').then((m) => m.CollectionsPageComponent)
+  },
+  {
+    path: 'quiz',
+    loadComponent: () =>
+      import('./pages/quiz-page.component').then((m) => m.QuizPageComponent)
+  },
+  {
+    path: 'favorites',
+    loadComponent: () =>
+      import('./pages/passport-page.component').then((m) => m.PassportPageComponent)
+  },
+  {
+    path: 'passport',
+    redirectTo: 'favorites',
+    pathMatch: 'full'
   },
   {
     path: 'capsule',
     loadComponent: () =>
       import('./pages/time-capsule-page.component').then((m) => m.TimeCapsulePageComponent)
-  },
-  {
-    path: 'passport',
-    loadComponent: () =>
-      import('./pages/passport-page.component').then((m) => m.PassportPageComponent)
   },
   {
     path: 'auth',

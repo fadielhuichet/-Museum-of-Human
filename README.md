@@ -30,6 +30,24 @@ mvn spring-boot:run
 ```
 Backend runs on `http://localhost:8080`.
 
+#### PostgreSQL authentication failures
+
+The backend reads `DB_URL`, `DB_USER`, and `DB_PASSWORD`; Compose uses `DB_USER` and `DB_PASSWORD` for PostgreSQL, with matching defaults. If you have customized these values, make sure the backend's run configuration uses the same credentials as Compose; an old `DB_PASSWORD` in an IDE run configuration can override the default silently.
+
+On Windows PowerShell, you can explicitly launch the backend with the local defaults from the repository root:
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5433/humanity2046"
+$env:DB_USER = "museum"
+$env:DB_PASSWORD = "museum_secret"
+Set-Location .\backend
+mvn spring-boot:run
+```
+
+Changing `POSTGRES_PASSWORD` does not update a role in an already-initialized Docker volume. If the backend credentials are correct but PostgreSQL still rejects them, update the role password in the running container rather than deleting the volume:
+```bash
+docker compose exec -u postgres postgres psql -d humanity2046 -c "ALTER ROLE museum WITH PASSWORD 'museum_secret';"
+```
+
 ### 3. Start Frontend (`/frontend`)
 ```bash
 cd frontend

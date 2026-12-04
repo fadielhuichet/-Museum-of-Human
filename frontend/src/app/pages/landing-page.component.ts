@@ -1,19 +1,9 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import {
-  LucideAngularModule,
-  ArrowRight,
-  Sparkles,
-  Clock,
-  Compass,
-  Bot,
-  FlaskConical,
-  BarChart3,
-  MessageSquareQuote
-} from 'lucide-angular';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LucideAngularModule, ArrowRight, Clock, Compass, Sparkles } from 'lucide-angular';
 import { MuseumApiService } from '../core/museum-api.service';
-import { CuratorUiService } from '../core/curator-ui.service';
-import { Exhibition, Invention } from '../models/museum.models';
+import { resolveInventionImage, resolveRoomImage } from '../core/museum-media';
+import { Exhibition, Invention, TimelineEvent } from '../models/museum.models';
 import { EraBadgeComponent } from '../shared/era-badge.component';
 
 @Component({
@@ -21,353 +11,224 @@ import { EraBadgeComponent } from '../shared/era-badge.component';
   standalone: true,
   imports: [RouterLink, LucideAngularModule, EraBadgeComponent],
   template: `
-    <!-- Time Travel Portal Entrance Overlay -->
-    @if (portalActive()) {
-      <div class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030611]/95 px-6 text-center backdrop-blur-xl"
-           role="dialog"
-           aria-modal="true"
-           aria-label="Time Travel Portal Entrance">
-        <div class="relative flex h-64 w-64 items-center justify-center">
-          <div class="absolute inset-0 animate-spin rounded-full border border-cyan-400/30" style="animation-duration: 8s;"></div>
-          <div class="absolute inset-4 animate-spin rounded-full border border-violet-400/40" style="animation-duration: 5s; animation-direction: reverse;"></div>
-          <div class="absolute inset-8 rounded-full border border-amber-400/30 bg-cyan-500/5 shadow-[0_0_80px_rgba(34,211,238,0.35)]"></div>
-          <div class="relative z-10">
-            <div class="font-mono-tech text-xs tracking-[0.25em] text-cyan-300 uppercase">Chrono Transit</div>
-            <div class="mt-2 font-display text-6xl font-bold tracking-tight text-white">
-              {{ portalYear() }}
-            </div>
-            <div class="mt-2 text-xs text-slate-300">
-              {{ portalYear() <= 2025 ? 'Verified Historical Baseline' : 'Entering Fictional 2046 Horizon' }}
-            </div>
-          </div>
-        </div>
+    <!-- Cinematic Cyberpunk Hero -->
+    <section class="relative flex min-h-[calc(100vh-65px)] items-center overflow-hidden border-b border-white/10">
+      <img
+        src="/assets/images/hero-museum-atrium.jpg"
+        alt="HUMANITY 2046 Futuristic Digital Museum Atrium"
+        class="absolute inset-0 h-full w-full scale-105 object-cover opacity-30 saturate-150" />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#08080D]/80 via-[#08080D]/65 to-[#08080D]"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#08080D]/95 via-[#08080D]/60 to-transparent"></div>
 
-        <p class="mt-8 max-w-md text-sm text-slate-300">
-          Calibrating 40 years of human breakthroughs—bridging real scientific history with imaginative scenarios for 2046.
-        </p>
+      <div class="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-[#00F5FF]/12 blur-[120px]"></div>
+      <div class="pointer-events-none absolute bottom-10 right-1/4 h-96 w-96 rounded-full bg-[#FF2E93]/12 blur-[130px]"></div>
 
-        <button
-          type="button"
-          (click)="completePortalNow()"
-          class="mt-6 rounded-full border border-slate-700 px-5 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400 hover:text-white">
-          Skip Transit & Enter Museum →
-        </button>
-      </div>
-    }
-
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-slate-800/80">
-      <div class="absolute inset-0">
-        <img
-          src="/assets/images/hero-museum-atrium.jpg"
-          alt="HUMANITY 2046 architectural digital museum atrium"
-          class="h-full w-full object-cover object-center opacity-55" />
-        <div class="absolute inset-0 bg-gradient-to-b from-[#050814]/80 via-[#050814]/75 to-[#050814]"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#050814] via-[#050814]/65 to-transparent"></div>
-      </div>
-
-      <div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-medium tracking-wide text-cyan-200">
-            <lucide-icon [img]="SparklesIcon" class="h-3.5 w-3.5" />
-            Nuit de l'Info 2026 · Digital Time Exhibition
-          </div>
+          
 
-          <h1 class="mt-6 font-display text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
-            HUMANITY 2046
+          <h1 class="mt-7 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#F1F5F9] sm:text-6xl lg:text-7xl">
+            THE FUTURE IS
+            <span class="block bg-gradient-to-r from-[#00F5FF] via-[#F1F5F9] to-[#FF2E93] bg-clip-text text-transparent">
+              OUR HISTORY.
+            </span>
           </h1>
-          <p class="mt-3 font-display text-xl font-medium text-cyan-300 sm:text-2xl">
-            “The Future We Built. The Stories We Keep.”
+
+          <p class="mt-6 max-w-2xl text-base leading-relaxed text-[#94A3B8] sm:text-xl">
+            Explore 40 years of human achievements, scientific discoveries and technological revolutions.
           </p>
-          <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Step into 2046 and look back across forty transformative years. Explore verified scientific milestones from
-            <span class="font-semibold text-cyan-200">2006–2025</span> alongside creative fictional scenarios imagined for
-            <span class="font-semibold text-violet-200">2026–2046</span>.
+          <p class="mt-3 max-w-2xl font-mono text-xs leading-relaxed text-[#94A3B8]/85">
+            NUIT DE L’INFO 2026 // Returned from a brief glimpse of 2046 before memories fade—preserving the breakthroughs of visionary scientists, Concours Lépine inventors, engaged collectives, and happy accidents.
           </p>
 
-          <div class="mt-9 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              (click)="launchTimePortal()"
-              class="portal-glow-cyan inline-flex items-center gap-2.5 rounded-xl bg-cyan-400 px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">
-              <lucide-icon [img]="ClockIcon" class="h-4 w-4" />
-              Enter the 2046 Time Portal
-              <lucide-icon [img]="ArrowRightIcon" class="h-4 w-4" />
-            </button>
-
+          <div class="mt-10 flex flex-wrap items-center gap-4">
             <a
               routerLink="/museum"
-              class="inline-flex items-center gap-2 rounded-xl border border-slate-600/70 bg-slate-900/70 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:border-cyan-400/60 hover:bg-slate-800/80">
-              <lucide-icon [img]="CompassIcon" class="h-4 w-4 text-cyan-300" />
-              Tour the 8 Exhibition Wings
+              class="group inline-flex items-center gap-3 rounded-xl border border-[#00F5FF]/60 bg-[#00F5FF]/15 px-7 py-4 font-mono text-xs font-semibold tracking-[0.18em] text-[#00F5FF] shadow-[0_0_25px_-5px_rgba(0,245,255,0.45)] backdrop-blur-md transition duration-200 hover:bg-[#00F5FF] hover:text-[#08080D]">
+              ENTER THE MUSEUM
+              <lucide-icon [img]="ArrowIcon" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
 
-            <button
-              type="button"
-              (click)="curator.openDrawer()"
-              class="inline-flex items-center gap-2 rounded-xl border border-violet-400/35 bg-violet-500/10 px-5 py-3.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/20">
-              <lucide-icon [img]="BotIcon" class="h-4 w-4" />
-              Ask AI Curator
-            </button>
+            <a
+              routerLink="/timeline"
+              class="group inline-flex items-center gap-3 rounded-xl border border-[#FF2E93]/50 bg-[#11111B]/80 px-7 py-4 font-mono text-xs font-semibold tracking-[0.18em] text-[#F1F5F9] backdrop-blur-md transition duration-200 hover:border-[#FF2E93] hover:bg-[#FF2E93]/15 hover:text-[#FF2E93]">
+              <lucide-icon [img]="ClockIcon" class="h-4 w-4 text-[#FF2E93]" />
+              EXPLORE THE TIMELINE
+            </a>
           </div>
-        </div>
 
-        <!-- Architectural Metrics Strip -->
-        <div class="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div class="museum-glass rounded-2xl p-4">
-            <div class="font-mono-tech text-2xl font-bold text-cyan-300">40 Years</div>
-            <div class="mt-1 text-xs text-slate-400">2006–2025 History & 2026–2046 Fiction</div>
-          </div>
-          <div class="museum-glass rounded-2xl p-4">
-            <div class="font-mono-tech text-2xl font-bold text-white">8 Wings</div>
-            <div class="mt-1 text-xs text-slate-400">Themed Immersive Galleries</div>
-          </div>
-          <div class="museum-glass rounded-2xl p-4">
-            <div class="font-mono-tech text-2xl font-bold text-violet-300">24 Exhibits</div>
-            <div class="mt-1 text-xs text-slate-400">Story-driven Invention Dossiers</div>
-          </div>
-          <div class="museum-glass rounded-2xl p-4">
-            <div class="font-mono-tech text-2xl font-bold text-amber-300">4 Labs</div>
-            <div class="mt-1 text-xs text-slate-400">What-If Simulator, Impact, Quiz & Capsule</div>
+          <div class="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-white/10 pt-6">
+            <div>
+              <div class="font-display text-xl font-bold text-[#00F5FF] sm:text-2xl">2006–2025</div>
+              <div class="mt-1 font-mono text-[11px] tracking-wider text-[#94A3B8]">VERIFIED HISTORY</div>
+            </div>
+            <div>
+              <div class="font-display text-xl font-bold text-[#FF2E93] sm:text-2xl">2026–2046</div>
+              <div class="mt-1 font-mono text-[11px] tracking-wider text-[#94A3B8]">FUTURE SCENARIOS</div>
+            </div>
+            <div>
+              <div class="font-display text-xl font-bold text-[#8B5CF6] sm:text-2xl">{{ exhibitions().length || 8 }} ROOMS</div>
+              <div class="mt-1 font-mono text-[11px] tracking-wider text-[#94A3B8]">VIRTUAL WINGS</div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Honest Framing Banner -->
-    <section class="border-b border-slate-800/70 bg-[#070C1A]">
-      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-        <div class="flex items-center gap-3 text-sm text-slate-300">
-          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-cyan-400"></span>
-          <span><strong class="text-white">2006–2025:</strong> Grounded in real scientific & cultural milestones.</span>
-        </div>
-        <div class="flex items-center gap-3 text-sm text-slate-300">
-          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-violet-400"></span>
-          <span><strong class="text-white">2026–2046:</strong> Explicitly marked creative fictional foresight—never presented as verified fact.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8 Exhibition Wings Preview -->
-    <section class="hairline-grid py-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <!-- Introduction + Featured Inventions -->
+    @if (featuredInventions().length > 0) {
+      <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <div class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-300">Architectural Floorplan</div>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">Eight Thematic Exhibition Wings</h2>
+            <p class="font-mono text-xs tracking-[0.2em] text-[#00F5FF]">CURATED HIGHLIGHTS</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-wide text-[#F1F5F9] sm:text-3xl">
+              Featured Discoveries
+            </h2>
           </div>
-          <a routerLink="/museum" class="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-300 hover:text-cyan-200">
-            Explore full museum directory <lucide-icon [img]="ArrowRightIcon" class="h-4 w-4" />
+          <a routerLink="/collections" class="inline-flex items-center gap-1.5 font-mono text-xs text-[#00F5FF] hover:underline">
+            BROWSE ALL COLLECTIONS <lucide-icon [img]="ArrowIcon" class="h-3.5 w-3.5" />
           </a>
         </div>
 
-        @if (loading()) {
-          <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @for (item of [1,2,3,4,5,6,7,8]; track item) {
-              <div class="h-72 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"></div>
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+          @for (inv of featuredInventions(); track inv.id) {
+            <a
+              [routerLink]="['/discovery', inv.slug]"
+              class="cyber-glass group flex flex-col overflow-hidden rounded-2xl border border-white/10 transition duration-300 hover:-translate-y-1 hover:border-[#00F5FF]/50">
+              <div class="relative h-44 overflow-hidden bg-[#08080D]">
+                <img [src]="getInventionImage(inv)" [alt]="inv.title" class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#11111B] via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 rounded-md border border-white/20 bg-[#08080D]/85 px-2.5 py-1 font-mono text-xs font-bold text-[#00F5FF]">
+                  {{ inv.discoveryYear }}
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-5">
+                <app-era-badge [era]="inv.eraType" />
+                <h3 class="mt-3 font-display text-lg font-bold text-[#F1F5F9] group-hover:text-[#00F5FF]">
+                  {{ inv.title }}
+                </h3>
+                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[#94A3B8]">
+                  {{ inv.summary }}
+                </p>
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Exhibition Categories / Rooms Preview -->
+    @if (exhibitions().length > 0) {
+      <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+          <div>
+            <p class="font-mono text-xs tracking-[0.2em] text-[#8B5CF6]">VIRTUAL MUSEUM WINGS</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-wide text-[#F1F5F9] sm:text-3xl">
+              Thematic Exhibition Rooms
+            </h2>
+          </div>
+          <a routerLink="/museum" class="inline-flex items-center gap-1.5 font-mono text-xs text-[#8B5CF6] hover:underline">
+            ENTER VIRTUAL TOUR <lucide-icon [img]="ArrowIcon" class="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          @for (room of exhibitions().slice(0, 8); track room.id) {
+            <a
+              [routerLink]="['/museum', room.slug]"
+              class="group relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#11111B] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#8B5CF6]/60">
+              <img [src]="getRoomImage(room)" [alt]="room.title" class="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-500 group-hover:scale-105 group-hover:opacity-45" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#08080D] via-[#08080D]/70 to-transparent"></div>
+              <span class="relative z-10 font-mono text-[10px] tracking-widest text-[#00F5FF]">
+                ROOM 0{{ room.displayOrder }}
+              </span>
+              <div class="relative z-10">
+                <h3 class="font-display text-base font-bold text-[#F1F5F9] group-hover:text-[#00F5FF]">
+                  {{ room.title }}
+                </h3>
+                <p class="mt-1 line-clamp-1 text-xs text-[#94A3B8]">{{ room.subtitle }}</p>
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- 2006–2046 Timeline Preview -->
+    @if (timelinePreview().length > 0) {
+      <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div class="cyber-glass rounded-2xl border border-white/10 p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <p class="font-mono text-xs tracking-[0.2em] text-[#FF2E93]">CHRONOLOGY PREVIEW // 2006–2046</p>
+              <h2 class="mt-1.5 font-display text-2xl font-bold text-[#F1F5F9]">
+                Forty Years of Evolution
+              </h2>
+            </div>
+            <a
+              routerLink="/timeline"
+              class="inline-flex items-center gap-2 rounded-xl border border-[#FF2E93]/50 bg-[#FF2E93]/15 px-4 py-2.5 font-mono text-xs font-semibold text-[#FF2E93] transition hover:bg-[#FF2E93] hover:text-[#08080D]">
+              FULL TIMELINE <lucide-icon [img]="ArrowIcon" class="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          <div class="mt-6 grid gap-4 md:grid-cols-4">
+            @for (ev of timelinePreview(); track ev.id) {
+              <div class="rounded-xl border border-white/10 bg-[#08080D]/70 p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="font-display text-lg font-bold"
+                    [class]="ev.eraType === 'HISTORICAL_FACT' ? 'text-[#00F5FF]' : 'text-[#FF2E93]'">
+                    {{ ev.year }}
+                  </span>
+                  <span class="font-mono text-[10px] text-[#94A3B8]">
+                    {{ ev.eraType === 'HISTORICAL_FACT' ? 'HISTORY' : '2046' }}
+                  </span>
+                </div>
+                <h3 class="mt-2 font-display text-sm font-semibold text-[#F1F5F9]">{{ ev.title }}</h3>
+                <p class="mt-1.5 line-clamp-2 text-xs text-[#94A3B8]">{{ ev.description }}</p>
+              </div>
             }
-          </div>
-        } @else if (errorMsg()) {
-          <div class="mt-8 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
-            {{ errorMsg() }}
-          </div>
-        } @else {
-          <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @for (room of exhibitions(); track room.id) {
-              <a
-                [routerLink]="['/museum', room.slug]"
-                class="group relative flex h-80 flex-col justify-end overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                <img
-                  [src]="room.heroImageUrl"
-                  [alt]="room.title"
-                  class="absolute inset-0 h-full w-full object-cover opacity-45 transition duration-500 group-hover:scale-105 group-hover:opacity-60" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/70 to-transparent"></div>
-                <div class="relative z-10">
-                  <div class="flex items-center justify-between">
-                    <span class="font-mono-tech text-[11px] text-slate-400">WING 0{{ room.displayOrder }}</span>
-                    <span class="h-2 w-2 rounded-full" [style.background]="room.themeColor"></span>
-                  </div>
-                  <h3 class="mt-2 font-display text-lg font-semibold text-white group-hover:text-cyan-200">
-                    {{ room.title }}
-                  </h3>
-                  <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300">
-                    {{ room.subtitle }}
-                  </p>
-                </div>
-              </a>
-            }
-          </div>
-        }
-      </div>
-    </section>
-
-    <!-- Featured Artifacts & Interactive Labs -->
-    <section class="border-t border-slate-800/80 bg-[#070B18] py-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-12 lg:grid-cols-12">
-          <div class="lg:col-span-5">
-            <div class="font-mono-tech text-xs uppercase tracking-[0.2em] text-violet-300">Interactive Experiences</div>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white">Beyond Passive Reading</h2>
-            <p class="mt-4 text-sm leading-relaxed text-slate-300">
-              Test hypothetical policies in the What-If Machine, compare observed vs. simulated indicators in the Hall of Human Impact, and seal your own reflection inside the 2046 Time Capsule.
-            </p>
-
-            <div class="mt-8 space-y-3">
-              <a routerLink="/simulator" class="museum-panel flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-400/50">
-                <div class="flex items-center gap-3.5">
-                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-                    <lucide-icon [img]="FlaskIcon" class="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div class="font-display text-sm font-semibold text-white">What-If Future Simulator</div>
-                    <div class="text-xs text-slate-400">Test positive impacts & systemic risks</div>
-                  </div>
-                </div>
-                <lucide-icon [img]="ArrowRightIcon" class="h-4 w-4 text-slate-400" />
-              </a>
-
-              <a routerLink="/impact" class="museum-panel flex items-center justify-between rounded-2xl p-4 transition hover:border-cyan-400/50">
-                <div class="flex items-center gap-3.5">
-                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
-                    <lucide-icon [img]="BarChartIcon" class="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div class="font-display text-sm font-semibold text-white">Hall of Human Impact</div>
-                    <div class="text-xs text-slate-400">Observed trends & labeled 2046 projections</div>
-                  </div>
-                </div>
-                <lucide-icon [img]="ArrowRightIcon" class="h-4 w-4 text-slate-400" />
-              </a>
-
-              <a routerLink="/capsule" class="museum-panel flex items-center justify-between rounded-2xl p-4 transition hover:border-amber-400/50">
-                <div class="flex items-center gap-3.5">
-                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
-                    <lucide-icon [img]="CapsuleIcon" class="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div class="font-display text-sm font-semibold text-white">2046 Future Message Capsule</div>
-                    <div class="text-xs text-slate-400">Leave a collective note for humanity</div>
-                  </div>
-                </div>
-                <lucide-icon [img]="ArrowRightIcon" class="h-4 w-4 text-slate-400" />
-              </a>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display text-xl font-semibold text-white">Curated Breakthroughs</h3>
-              <a routerLink="/portal" class="text-xs font-medium text-cyan-300 hover:underline">View full 2006–2046 timeline →</a>
-            </div>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">
-              @for (inv of featuredInventions(); track inv.id) {
-                <a
-                  [routerLink]="['/discovery', inv.slug]"
-                  class="museum-panel group flex flex-col justify-between rounded-2xl p-5 transition hover:border-cyan-400/45">
-                  <div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono-tech text-xs font-semibold text-cyan-300">{{ inv.discoveryYear }}</span>
-                      <app-era-badge [era]="inv.eraType" />
-                    </div>
-                    <h4 class="mt-3 font-display text-base font-semibold text-white group-hover:text-cyan-200">
-                      {{ inv.title }}
-                    </h4>
-                    <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                      {{ inv.summary }}
-                    </p>
-                  </div>
-                  <div class="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
-                    <span>{{ inv.exhibition.title }}</span>
-                    <span class="text-cyan-300 group-hover:translate-x-0.5 transition">Read story →</span>
-                  </div>
-                </a>
-              }
-            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    }
   `
 })
-export class LandingPageComponent implements OnInit, OnDestroy {
+export class LandingPageComponent implements OnInit {
   private readonly api = inject(MuseumApiService);
-  private readonly router = inject(Router);
-  readonly curator = inject(CuratorUiService);
 
-  readonly ArrowRightIcon = ArrowRight;
-  readonly SparklesIcon = Sparkles;
+  readonly ArrowIcon = ArrowRight;
   readonly ClockIcon = Clock;
   readonly CompassIcon = Compass;
-  readonly BotIcon = Bot;
-  readonly FlaskIcon = FlaskConical;
-  readonly BarChartIcon = BarChart3;
-  readonly CapsuleIcon = MessageSquareQuote;
+  readonly SparklesIcon = Sparkles;
 
-  readonly exhibitions = signal<Exhibition[]>([]);
   readonly featuredInventions = signal<Invention[]>([]);
-  readonly loading = signal(true);
-  readonly errorMsg = signal<string | null>(null);
+  readonly exhibitions = signal<Exhibition[]>([]);
+  readonly timelinePreview = signal<TimelineEvent[]>([]);
 
-  readonly portalActive = signal(false);
-  readonly portalYear = signal(2026);
-  private portalTimer: ReturnType<typeof setInterval> | null = null;
+  getInventionImage = resolveInventionImage;
+  getRoomImage = resolveRoomImage;
 
   ngOnInit() {
-    this.api.getExhibitions().subscribe({
-      next: (rooms) => {
-        this.exhibitions.set(rooms);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.errorMsg.set('Could not load museum wings. Ensure the backend service is running.');
-        this.loading.set(false);
-      }
-    });
-
     this.api.getInventions().subscribe({
-      next: (items) => {
-        this.featuredInventions.set(items.filter((i) => i.featured).slice(0, 4));
+      next: (list) => {
+        const featured = list.filter((i) => i.featured).slice(0, 3);
+        this.featuredInventions.set(featured.length > 0 ? featured : list.slice(0, 3));
       }
     });
-  }
-
-  launchTimePortal() {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      this.router.navigate(['/portal']);
-      return;
-    }
-
-    this.portalYear.set(2026);
-    this.portalActive.set(true);
-    this.portalTimer = setInterval(() => {
-      const next = this.portalYear() + 1;
-      if (next >= 2046) {
-        this.portalYear.set(2046);
-        this.clearPortalTimer();
-        setTimeout(() => this.completePortalNow(), 450);
-      } else {
-        this.portalYear.set(next);
+    this.api.getExhibitions().subscribe({
+      next: (rooms) => this.exhibitions.set(rooms)
+    });
+    this.api.getTimeline().subscribe({
+      next: (events) => {
+        if (events.length <= 4) {
+          this.timelinePreview.set(events);
+        } else {
+          const indices = [0, Math.floor(events.length / 3), Math.floor((events.length * 2) / 3), events.length - 1];
+          this.timelinePreview.set(indices.map((i) => events[i]));
+        }
       }
-    }, 85);
-  }
-
-  completePortalNow() {
-    this.clearPortalTimer();
-    this.portalActive.set(false);
-    this.router.navigate(['/portal']);
-  }
-
-  private clearPortalTimer() {
-    if (this.portalTimer) {
-      clearInterval(this.portalTimer);
-      this.portalTimer = null;
-    }
-  }
-
-  ngOnDestroy() {
-    this.clearPortalTimer();
+    });
   }
 }

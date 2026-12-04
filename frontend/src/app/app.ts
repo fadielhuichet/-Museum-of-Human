@@ -4,6 +4,7 @@ import { NavbarComponent } from './shared/navbar.component';
 import { FooterComponent } from './shared/footer.component';
 import { AiCuratorDrawerComponent } from './shared/ai-curator-drawer.component';
 import { AuthService } from './core/auth.service';
+import { ToastService } from './core/toast.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,7 @@ import { AuthService } from './core/auth.service';
 })
 export class App implements OnInit {
   private readonly auth = inject(AuthService);
+  readonly toast = inject(ToastService);
 
   ngOnInit() {
     this.auth.refreshMe();

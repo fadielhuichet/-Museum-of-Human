@@ -4,14 +4,14 @@ services:
     container_name: humanity2046-postgres
     environment:
       POSTGRES_DB: humanity2046
-      POSTGRES_USER: museum
-      POSTGRES_PASSWORD: museum_secret
+      POSTGRES_USER: ${DB_USER:-museum}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-museum_secret}
     ports:
       - "5433:5432"
     volumes:
       - humanity2046_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U museum -d humanity2046"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 5

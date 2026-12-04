@@ -1,37 +1,34 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LogoComponent } from './logo.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, LogoComponent],
   template: `
-    <footer class="border-t border-slate-200 bg-white py-12">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-8 md:grid-cols-12">
-          <div class="md:col-span-4">
-            <div class="font-sans text-sm font-semibold tracking-tight text-slate-900">HUMANITY 2046</div>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">
-              “The Future We Built. The Stories We Keep.” An interactive archive prepared for Nuit de l’Info 2026.
+    <footer class="border-t border-white/10 bg-[#08080D]/95 py-10">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 md:grid-cols-12 md:items-center">
+          <div class="md:col-span-5">
+            <app-logo [size]="34" />
+            <p class="mt-3 font-mono text-xs leading-relaxed text-[#94A3B8]">
+              "WE ARE NOT JUST EXPLORING THE FUTURE. WE ARE PRESERVING THE ACHIEVEMENTS THAT BUILT IT."
             </p>
           </div>
 
-          <div class="md:col-span-4">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Catalog & Labs</div>
-            <div class="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-sm text-slate-600">
-              <a routerLink="/portal" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Time Portal</a>
-              <a routerLink="/museum" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Exhibition Wings</a>
-              <a routerLink="/simulator" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Future Simulator</a>
-              <a routerLink="/impact" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Impact Hall</a>
-              <a routerLink="/capsule" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Time Capsule</a>
-              <a routerLink="/passport" class="hover:text-primary-800 focus-visible:outline-none focus-visible:underline">Passport</a>
-            </div>
+          <div class="grid grid-cols-3 gap-3 font-mono text-xs tracking-wider text-[#94A3B8] md:col-span-4">
+            <a routerLink="/museum" class="transition hover:text-[#00F5FF]">MUSEUM</a>
+            <a routerLink="/timeline" class="transition hover:text-[#00F5FF]">TIMELINE</a>
+            <a routerLink="/collections" class="transition hover:text-[#00F5FF]">COLLECTIONS</a>
+            <a routerLink="/quiz" class="transition hover:text-[#8B5CF6]">QUIZ</a>
+            <a routerLink="/favorites" class="transition hover:text-[#FF2E93]">FAVORITES</a>
+            <a routerLink="/capsule" class="transition hover:text-[#FF2E93]">CAPSULE</a>
           </div>
 
-          <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 md:col-span-4">
-            <span class="font-semibold text-slate-900">Archival Transparency:</span>
-            Records from <span class="font-medium text-slate-900">2006–2025</span> document real milestones.
-            Entries, projections, and simulations from <span class="font-medium text-accent-800">2026–2046</span> are creative fictional scenarios, never verified facts.
+          <div class="rounded-xl border border-white/10 bg-[#11111B]/80 p-3.5 text-[11px] leading-relaxed text-[#94A3B8] md:col-span-3">
+            <span class="font-mono font-semibold text-[#00F5FF]">2006–2025:</span> Real history.
+            <span class="ml-1 font-mono font-semibold text-[#FF2E93]">2026–2046:</span> Fictional future scenarios.
           </div>
         </div>
       </div>

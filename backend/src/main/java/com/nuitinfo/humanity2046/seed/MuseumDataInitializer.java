@@ -52,6 +52,13 @@ public class MuseumDataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        userRepo.findByEmail("curator@humanity2046.org").ifPresent(curator -> {
+            if (curator.getRole() != Role.ADMIN) {
+                curator.setRole(Role.ADMIN);
+                userRepo.save(curator);
+            }
+        });
+
         if (categoryRepo.count() > 0) {
             return;
         }

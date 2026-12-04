@@ -11,38 +11,40 @@ import { PassportService } from '../core/passport.service';
   standalone: true,
   imports: [RouterLink, LucideAngularModule],
   template: `
-    <div class="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
-      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+    <div class="cyber-glass rounded-2xl border border-white/10 p-6 sm:p-8">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <span class="font-mono text-xs font-medium uppercase tracking-wider text-accent-700">
-            {{ quiz().difficulty }} Check
+          <span class="font-mono text-xs font-medium uppercase tracking-widest text-[#8B5CF6]">
+            {{ quiz().difficulty }} QUIZ
           </span>
-          <h3 class="mt-1 font-serif text-2xl font-medium tracking-tight text-slate-900">{{ quiz().title }}</h3>
-          <p class="mt-1 text-sm text-slate-600">{{ quiz().description }}</p>
+          <h3 class="mt-1 font-display text-xl font-bold tracking-wide text-[#F1F5F9] sm:text-2xl">
+            {{ quiz().title }}
+          </h3>
+          <p class="mt-1 text-sm text-[#94A3B8]">{{ quiz().description }}</p>
         </div>
         @if (result()) {
           <button
             type="button"
             (click)="resetQuiz()"
-            class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            <lucide-icon [img]="ResetIcon" class="h-3.5 w-3.5" /> Retake
+            class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#08080D]/80 px-3 py-1.5 font-mono text-xs font-medium text-[#F1F5F9] transition hover:border-[#00F5FF]/50 hover:text-[#00F5FF]">
+            <lucide-icon [img]="ResetIcon" class="h-3.5 w-3.5" /> RETAKE
           </button>
         }
       </div>
 
-      <div class="mt-6 space-y-6">
+      <div class="mt-6 space-y-5">
         @for (q of quiz().questions; track q.id; let qIdx = $index) {
-          <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-5">
-            <div class="text-sm font-semibold text-slate-900">
+          <div class="rounded-xl border border-white/10 bg-[#08080D]/70 p-5">
+            <div class="text-sm font-semibold text-[#F1F5F9]">
               {{ qIdx + 1 }}. {{ q.prompt }}
             </div>
-            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+            <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
               @for (opt of q.options; track opt; let oIdx = $index) {
                 <button
                   type="button"
                   [disabled]="result() !== null"
                   (click)="selectOption(qIdx, oIdx)"
-                  class="rounded-md border px-3.5 py-2.5 text-left text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800"
+                  class="rounded-xl border px-4 py-3 text-left text-xs transition disabled:cursor-not-allowed"
                   [class]="optionClass(qIdx, oIdx)">
                   {{ opt }}
                 </button>
@@ -50,11 +52,15 @@ import { PassportService } from '../core/passport.service';
             </div>
 
             @if (result(); as res) {
-              <div class="mt-3 flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-relaxed"
-                   [class]="res.feedback[qIdx].correct
-                     ? 'border-primary-200 bg-primary-50 text-primary-900'
-                     : 'border-accent-200 bg-accent-50 text-accent-900'">
-                <lucide-icon [img]="res.feedback[qIdx].correct ? CheckIcon : XIcon" class="mt-0.5 h-4 w-4 shrink-0" />
+              <div
+                class="mt-3 flex items-start gap-2 rounded-xl border px-4 py-3 text-xs leading-relaxed"
+                [class]="res.feedback[qIdx].correct
+                  ? 'border-[#00F5FF]/40 bg-[#00F5FF]/10 text-[#F1F5F9]'
+                  : 'border-[#FF2E93]/40 bg-[#FF2E93]/10 text-[#F1F5F9]'">
+                <lucide-icon
+                  [img]="res.feedback[qIdx].correct ? CheckIcon : XIcon"
+                  class="mt-0.5 h-4 w-4 shrink-0"
+                  [class]="res.feedback[qIdx].correct ? 'text-[#00F5FF]' : 'text-[#FF2E93]'" />
                 <div>{{ res.feedback[qIdx].explanation }}</div>
               </div>
             }
@@ -63,33 +69,33 @@ import { PassportService } from '../core/passport.service';
       </div>
 
       @if (!result()) {
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
-          <p class="text-xs text-slate-500">
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+          <p class="text-xs text-[#94A3B8]">
             @if (!auth.isAuthenticated()) {
-              Guest session: instant grading below. <a routerLink="/auth" class="font-medium text-primary-800 underline">Sign in</a> to record badges.
+              Guest mode: instant grading. <a routerLink="/auth" class="font-mono text-[#00F5FF] underline">Sign in</a> to save badges.
             } @else {
-              Signed in as {{ auth.user()?.displayName }} — score saves to your Passport.
+              Signed in as {{ auth.user()?.displayName }} — score syncs to your profile.
             }
           </p>
           <button
             type="button"
             [disabled]="!allAnswered() || submitting()"
             (click)="submit()"
-            class="rounded-md bg-primary-800 px-4 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-primary-900 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800 focus-visible:ring-offset-2">
-            {{ submitting() ? 'Grading...' : 'Submit Answers' }}
+            class="rounded-xl border border-[#00F5FF]/60 bg-[#00F5FF]/15 px-5 py-2.5 font-mono text-xs font-semibold text-[#00F5FF] transition hover:bg-[#00F5FF] hover:text-[#08080D] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-[#94A3B8]/50">
+            {{ submitting() ? 'GRADING...' : 'SUBMIT ANSWERS' }}
           </button>
         </div>
       } @else {
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 p-5">
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#00F5FF]/35 bg-[#00F5FF]/10 p-5">
           <div>
-            <div class="font-mono text-xs uppercase text-slate-500">Result</div>
-            <div class="mt-1 font-serif text-2xl font-medium text-slate-900">
-              {{ result()!.score }} / {{ result()!.totalQuestions }} correct ({{ result()!.percentage }}%)
+            <div class="font-mono text-xs uppercase tracking-wider text-[#00F5FF]">SCORE RESULT</div>
+            <div class="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+              {{ result()!.score }} / {{ result()!.totalQuestions }} ({{ result()!.percentage }}%)
             </div>
           </div>
           @if (result()!.newlyEarnedBadges.length > 0) {
-            <div class="inline-flex items-center gap-2 rounded-md border border-accent-200 bg-accent-50 px-3.5 py-2 text-xs font-medium text-accent-900">
-              <lucide-icon [img]="AwardIcon" class="h-4 w-4 text-accent-600" />
+            <div class="inline-flex items-center gap-2 rounded-xl border border-[#FF2E93]/50 bg-[#FF2E93]/15 px-4 py-2 font-mono text-xs font-semibold text-[#FF2E93]">
+              <lucide-icon [img]="AwardIcon" class="h-4 w-4" />
               Badge Unlocked: {{ result()!.newlyEarnedBadges.join(', ') }}
             </div>
           }
@@ -99,79 +105,73 @@ import { PassportService } from '../core/passport.service';
   `
 })
 export class QuizRunnerComponent {
-  readonly quiz = input.required<Quiz>();
-
   private readonly api = inject(MuseumApiService);
   readonly auth = inject(AuthService);
   private readonly passport = inject(PassportService);
+
+  readonly quiz = input.required<Quiz>();
 
   readonly CheckIcon = CheckCircle2;
   readonly XIcon = XCircle;
   readonly AwardIcon = Award;
   readonly ResetIcon = RotateCcw;
 
-  readonly selections = signal<Record<number, number>>({});
+  readonly selected = signal<Record<number, number>>({});
   readonly submitting = signal(false);
   readonly result = signal<QuizSubmissionResponse | null>(null);
 
-  selectOption(qIdx: number, oIdx: number) {
-    this.selections.update((map) => ({ ...map, [qIdx]: oIdx }));
+  selectOption(questionIndex: number, optionIndex: number) {
+    this.selected.update((map) => ({ ...map, [questionIndex]: optionIndex }));
   }
 
   allAnswered(): boolean {
-    return this.quiz().questions.every((_, idx) => this.selections()[idx] !== undefined);
-  }
-
-  submit() {
-    if (!this.allAnswered()) return;
-    const indices = this.quiz().questions.map((_, idx) => this.selections()[idx]);
-
-    if (this.auth.isAuthenticated()) {
-      this.submitting.set(true);
-      this.api.submitQuiz(this.quiz().slug, indices).subscribe({
-        next: (res) => {
-          this.result.set(res);
-          this.submitting.set(false);
-          this.passport.refresh();
-        },
-        error: () => this.submitting.set(false)
-      });
-    } else {
-      const feedback = this.quiz().questions.map((q, idx) => ({
-        questionId: q.id,
-        selectedIndex: indices[idx],
-        correctIndex: q.correctIndex,
-        correct: indices[idx] === q.correctIndex,
-        explanation: q.explanation
-      }));
-      const score = feedback.filter((f) => f.correct).length;
-      const total = this.quiz().questions.length;
-      this.result.set({
-        score,
-        totalQuestions: total,
-        percentage: total ? Math.round((score * 100) / total) : 0,
-        feedback,
-        newlyEarnedBadges: []
-      });
+    const qCount = this.quiz().questions.length;
+    const map = this.selected();
+    for (let i = 0; i < qCount; i++) {
+      if (map[i] === undefined) return false;
     }
-  }
-
-  resetQuiz() {
-    this.selections.set({});
-    this.result.set(null);
+    return true;
   }
 
   optionClass(qIdx: number, oIdx: number): string {
     const res = this.result();
-    const chosen = this.selections()[qIdx] === oIdx;
+    const chosen = this.selected()[qIdx];
+
     if (!res) {
-      return chosen
-        ? 'border-primary-700 bg-primary-50 text-primary-900 font-medium'
-        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+      return chosen === oIdx
+        ? 'border-[#00F5FF] bg-[#00F5FF]/15 text-[#00F5FF] font-semibold'
+        : 'border-white/15 bg-[#11111B]/80 text-[#94A3B8] hover:border-white/30 hover:text-[#F1F5F9]';
     }
-    const isCorrect = res.feedback[qIdx].correctIndex === oIdx;
-    if (isCorrect) return 'border-primary-600 bg-primary-50 font-medium text-primary-900';
-    if (chosen && !isCorrect) return 'border-accent-500 bg-accent-50 text-accent-900';
-    return 'border-slate-200 bg-slate-50 text-slate-400';
+
+    const fb = res.feedback[qIdx];
+    if (oIdx === fb.correctIndex) {
+      return 'border-[#00F5FF] bg-[#00F5FF]/15 text-[#00F5FF] font-semibold';
+    }
+    if (oIdx === chosen && !fb.correct) {
+      return 'border-[#FF2E93] bg-[#FF2E93]/15 text-[#FF2E93]';
+    }
+    return 'border-white/10 bg-[#11111B]/40 text-[#94A3B8]/60';
+  }
+
+  submit() {
+    if (!this.allAnswered() || this.submitting()) return;
+    this.submitting.set(true);
+    const indices = this.quiz().questions.map((_, i) => this.selected()[i]);
+
+    this.api.submitQuiz(this.quiz().slug, indices).subscribe({
+      next: (res) => {
+        this.result.set(res);
+        this.submitting.set(false);
+        this.passport.refresh();
+      },
+      error: () => {
+        this.submitting.set(false);
+      }
+    });
+  }
+
+  resetQuiz() {
+    this.selected.set({});
+    this.result.set(null);
   }
 }

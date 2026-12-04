@@ -1,8 +1,32 @@
-<div class="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-  <app-navbar />
-  <main class="flex-1">
+<div class="relative flex min-h-screen flex-col bg-[#08080D] text-[#F1F5F9]">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-[#00F5FF] focus:bg-[#08080D] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-[#00F5FF]">
+    Skip to main content
+  </a>
+
+  <div class="cyber-grid-bg pointer-events-none fixed inset-0 z-0 opacity-60"></div>
+  <div class="cyber-scanlines pointer-events-none fixed inset-0 z-50 opacity-50"></div>
+
+  <app-navbar class="relative z-40" />
+  <main id="main-content" tabindex="-1" class="relative z-10 flex-1 focus:outline-none">
     <router-outlet />
   </main>
-  <app-footer />
+  <app-footer class="relative z-10" />
   <app-ai-curator-drawer />
+
+  @if (toast.current(); as t) {
+    <div
+      role="status"
+      aria-live="polite"
+      class="cyber-glass fixed top-20 right-4 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-2.5 font-mono text-xs font-medium shadow-lg transition sm:right-6"
+      [class]="t.tone === 'pink'
+        ? 'border-[#FF2E93]/60 text-[#FF2E93] shadow-[0_0_24px_-6px_rgba(255,46,147,0.5)]'
+        : 'border-[#00F5FF]/60 text-[#00F5FF] shadow-[0_0_24px_-6px_rgba(0,245,255,0.5)]'">
+      <span
+        class="h-2 w-2 rounded-full"
+        [class]="t.tone === 'pink' ? 'bg-[#FF2E93]' : 'bg-[#00F5FF]'"></span>
+      {{ t.text }}
+    </div>
+  }
 </div>

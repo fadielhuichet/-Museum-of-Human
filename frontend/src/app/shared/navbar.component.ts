@@ -2,156 +2,167 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule,
-  Compass,
-  Bot,
-  Ticket,
-  ShieldCheck,
   Menu,
   X,
-  LogOut,
-  User
+  Bookmark,
+  ShieldCheck,
+  User,
+  LogOut
 } from 'lucide-angular';
 import { AuthService } from '../core/auth.service';
 import { PassportService } from '../core/passport.service';
-import { CuratorUiService } from '../core/curator-ui.service';
+import { LogoComponent } from './logo.component';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, LucideAngularModule, LogoComponent],
   template: `
-    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main Navigation">
-        <a routerLink="/"
-           class="group flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800 focus-visible:ring-offset-2">
-          <span class="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-primary-800 transition-colors duration-150 group-hover:border-primary-300 group-hover:bg-primary-50">
-            <lucide-icon [img]="CompassIcon" class="h-4 w-4" />
-          </span>
-          <span class="flex flex-col">
-            <span class="font-sans text-sm font-semibold tracking-tight text-slate-900">HUMANITY 2046</span>
-            <span class="text-[11px] leading-none text-slate-500">Digital Archive & Museum</span>
-          </span>
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#08080D]/85 backdrop-blur-md">
+      <nav
+        class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
+        aria-label="Main Navigation">
+        <!-- Professional Logo -->
+        <a
+          routerLink="/"
+          (click)="mobileOpen.set(false)"
+          class="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]">
+          <app-logo />
         </a>
 
+        <!-- Desktop Navigation -->
         <div class="hidden items-center gap-1 lg:flex">
-          <a routerLink="/portal"
-             routerLinkActive="bg-slate-100 text-slate-900 font-semibold"
-             class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            Time Portal
+          <a
+            routerLink="/"
+            [routerLinkActiveOptions]="{ exact: true }"
+            routerLinkActive="border-[#00F5FF]/50 bg-[#00F5FF]/10 text-[#00F5FF]"
+            class="rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            HOME
           </a>
-          <a routerLink="/museum"
-             routerLinkActive="bg-slate-100 text-slate-900 font-semibold"
-             class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            Exhibitions
+          <a
+            routerLink="/museum"
+            routerLinkActive="border-[#00F5FF]/50 bg-[#00F5FF]/10 text-[#00F5FF]"
+            class="rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            MUSEUM
           </a>
-          <a routerLink="/simulator"
-             routerLinkActive="bg-slate-100 text-slate-900 font-semibold"
-             class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            Simulator
+          <a
+            routerLink="/timeline"
+            routerLinkActive="border-[#00F5FF]/50 bg-[#00F5FF]/10 text-[#00F5FF]"
+            class="rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            TIMELINE
           </a>
-          <a routerLink="/impact"
-             routerLinkActive="bg-slate-100 text-slate-900 font-semibold"
-             class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            Impact Hall
+          <a
+            routerLink="/collections"
+            routerLinkActive="border-[#00F5FF]/50 bg-[#00F5FF]/10 text-[#00F5FF]"
+            class="rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            COLLECTIONS
           </a>
-          <a routerLink="/capsule"
-             routerLinkActive="bg-slate-100 text-slate-900 font-semibold"
-             class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            Time Capsule
+          <a
+            routerLink="/quiz"
+            routerLinkActive="border-[#8B5CF6]/50 bg-[#8B5CF6]/15 text-[#8B5CF6]"
+            class="rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            QUIZ
+          </a>
+          <a
+            routerLink="/favorites"
+            routerLinkActive="border-[#FF2E93]/50 bg-[#FF2E93]/10 text-[#FF2E93]"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#94A3B8] transition hover:bg-[#11111B] hover:text-[#F1F5F9]">
+            <lucide-icon [img]="BookmarkIcon" class="h-3.5 w-3.5 text-[#FF2E93]" />
+            FAVORITES
+            <span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-[#F1F5F9]">
+              {{ passport.favoriteInventionIds().length }}
+            </span>
           </a>
         </div>
 
+        <!-- Account / Admin -->
         <div class="hidden items-center gap-2 lg:flex">
-          <button
-            type="button"
-            (click)="curator.openDrawer()"
-            class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            <lucide-icon [img]="BotIcon" class="h-3.5 w-3.5 text-primary-800" />
-            Ask Curator
-          </button>
-
-          <a routerLink="/passport"
-             routerLinkActive="border-primary-300 bg-primary-50 text-primary-900"
-             class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            <lucide-icon [img]="TicketIcon" class="h-3.5 w-3.5 text-accent-600" />
-            Passport
-            <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
-              {{ passport.visitedInventionIds().length }}
-            </span>
-          </a>
-
           @if (auth.isAdmin()) {
-            <a routerLink="/admin"
-               routerLinkActive="border-primary-300 bg-primary-50 text-primary-900"
-               class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-              <lucide-icon [img]="ShieldIcon" class="h-3.5 w-3.5 text-primary-800" />
-              Admin
+            <a
+              routerLink="/admin"
+              routerLinkActive="border-[#FF2E93]/60 bg-[#FF2E93]/15 text-[#FF2E93]"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#11111B] px-3 py-1.5 font-mono text-xs font-medium text-[#F1F5F9] transition hover:border-[#FF2E93]/50 hover:text-[#FF2E93]">
+              <lucide-icon [img]="ShieldIcon" class="h-3.5 w-3.5" />
+              ADMIN
             </a>
           }
 
           @if (auth.isAuthenticated()) {
-            <div class="flex items-center gap-2 border-l border-slate-200 pl-2">
-              <span class="text-xs font-medium text-slate-700">{{ auth.user()?.displayName }}</span>
+            <div class="flex items-center gap-2 border-l border-white/10 pl-2">
+              <span class="font-mono text-xs text-[#94A3B8]">{{ auth.user()?.displayName }}</span>
               <button
                 type="button"
                 (click)="auth.logout()"
                 title="Sign out"
                 aria-label="Sign out"
-                class="rounded-md border border-slate-200 p-1.5 text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
+                class="rounded-lg border border-white/15 bg-[#11111B] p-1.5 text-[#94A3B8] transition hover:border-[#FF2E93]/50 hover:text-[#FF2E93]">
                 <lucide-icon [img]="LogOutIcon" class="h-3.5 w-3.5" />
               </button>
             </div>
           } @else {
-            <a routerLink="/auth"
-               class="inline-flex items-center gap-1.5 rounded-md bg-primary-800 px-3.5 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800 focus-visible:ring-offset-2">
+            <a
+              routerLink="/auth"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[#00F5FF]/45 bg-[#00F5FF]/10 px-3.5 py-1.5 font-mono text-xs font-semibold text-[#00F5FF] transition hover:bg-[#00F5FF] hover:text-[#08080D]">
               <lucide-icon [img]="UserIcon" class="h-3.5 w-3.5" />
-              Sign In
+              SIGN IN
             </a>
           }
         </div>
 
-        <div class="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            (click)="curator.openDrawer()"
-            aria-label="Ask Curator"
-            class="rounded-md border border-slate-200 bg-white p-2 text-primary-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            <lucide-icon [img]="BotIcon" class="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            (click)="mobileOpen.set(!mobileOpen())"
-            aria-label="Toggle Menu"
-            class="rounded-md border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800">
-            <lucide-icon [img]="mobileOpen() ? XIcon : MenuIcon" class="h-5 w-5" />
-          </button>
-        </div>
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          (click)="mobileOpen.set(!mobileOpen())"
+          [attr.aria-expanded]="mobileOpen()"
+          aria-label="Toggle navigation menu"
+          class="rounded-lg border border-white/15 bg-[#11111B] p-2 text-[#F1F5F9] transition hover:border-[#00F5FF]/50 hover:text-[#00F5FF] lg:hidden">
+          <lucide-icon [img]="mobileOpen() ? XIcon : MenuIcon" class="h-5 w-5" />
+        </button>
       </nav>
 
+      <!-- Mobile Drawer -->
       @if (mobileOpen()) {
-        <div class="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
-          <div class="flex flex-col space-y-1">
-            <a routerLink="/portal" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Time Portal (2006–2046)</a>
-            <a routerLink="/museum" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Exhibitions (8 Wings)</a>
-            <a routerLink="/simulator" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Future Simulator</a>
-            <a routerLink="/impact" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Hall of Human Impact</a>
-            <a routerLink="/capsule" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Time Capsule</a>
-            <a routerLink="/passport" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100">
-              Museum Passport ({{ passport.visitedInventionIds().length }} read)
+        <div class="border-t border-white/10 bg-[#08080D]/95 px-4 py-4 backdrop-blur-lg lg:hidden">
+          <div class="flex flex-col gap-1.5">
+            <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="bg-[#00F5FF]/10 text-[#00F5FF]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">HOME</a>
+            <a routerLink="/museum" routerLinkActive="bg-[#00F5FF]/10 text-[#00F5FF]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">MUSEUM</a>
+            <a routerLink="/timeline" routerLinkActive="bg-[#00F5FF]/10 text-[#00F5FF]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">TIMELINE</a>
+            <a routerLink="/collections" routerLinkActive="bg-[#00F5FF]/10 text-[#00F5FF]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">COLLECTIONS</a>
+            <a routerLink="/quiz" routerLinkActive="bg-[#8B5CF6]/15 text-[#8B5CF6]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">QUIZ</a>
+            <a routerLink="/favorites" routerLinkActive="bg-[#FF2E93]/10 text-[#FF2E93]"
+               (click)="mobileOpen.set(false)"
+               class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#94A3B8] hover:bg-[#11111B] hover:text-[#F1F5F9]">
+              FAVORITES ({{ passport.favoriteInventionIds().length }})
             </a>
+
             @if (auth.isAdmin()) {
-              <a routerLink="/admin" (click)="mobileOpen.set(false)" class="rounded-md px-3 py-2 text-sm font-medium text-primary-800 hover:bg-primary-50">Curator Admin</a>
+              <a routerLink="/admin" routerLinkActive="bg-[#FF2E93]/15 text-[#FF2E93]"
+                 (click)="mobileOpen.set(false)"
+                 class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#FF2E93] hover:bg-[#11111B]">ADMIN CONSOLE</a>
             }
-            <div class="border-t border-slate-200 pt-2">
+
+            <div class="mt-2 border-t border-white/10 pt-2">
               @if (auth.isAuthenticated()) {
-                <button type="button" (click)="auth.logout(); mobileOpen.set(false)"
-                        class="w-full rounded-md px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100">
-                  Sign Out ({{ auth.user()?.displayName }})
+                <button
+                  type="button"
+                  (click)="auth.logout(); mobileOpen.set(false)"
+                  class="w-full rounded-lg border border-white/15 px-3.5 py-2 text-left font-mono text-xs text-[#94A3B8] hover:text-[#FF2E93]">
+                  SIGN OUT ({{ auth.user()?.displayName }})
                 </button>
               } @else {
                 <a routerLink="/auth" (click)="mobileOpen.set(false)"
-                   class="block rounded-md bg-primary-800 px-3 py-2 text-center text-sm font-medium text-white">
-                  Sign In / Create Passport
+                   class="block rounded-lg border border-[#00F5FF]/40 bg-[#00F5FF]/10 px-3.5 py-2.5 text-center font-mono text-xs font-semibold text-[#00F5FF]">
+                  SIGN IN / REGISTER
                 </a>
               }
             </div>
@@ -164,15 +175,13 @@ import { CuratorUiService } from '../core/curator-ui.service';
 export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly passport = inject(PassportService);
-  readonly curator = inject(CuratorUiService);
-  readonly mobileOpen = signal(false);
 
-  readonly CompassIcon = Compass;
-  readonly BotIcon = Bot;
-  readonly TicketIcon = Ticket;
-  readonly ShieldIcon = ShieldCheck;
   readonly MenuIcon = Menu;
   readonly XIcon = X;
-  readonly LogOutIcon = LogOut;
+  readonly BookmarkIcon = Bookmark;
+  readonly ShieldIcon = ShieldCheck;
   readonly UserIcon = User;
+  readonly LogOutIcon = LogOut;
+
+  readonly mobileOpen = signal(false);
 }

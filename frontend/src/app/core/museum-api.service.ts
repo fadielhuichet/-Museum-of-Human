@@ -136,6 +136,10 @@ export class MuseumApiService {
     return this.http.post<Category>('/api/admin/categories', payload);
   }
 
+  createQuiz(payload: { slug: string; title: string; description: string; difficulty: string; exhibitionId: number | null }) {
+    return this.http.post<Quiz>('/api/admin/quizzes', payload);
+  }
+
   toggleCapsuleFeature(id: number) {
     return this.http.patch<TimeCapsuleMessage>(`/api/admin/capsule/${id}/feature`, {});
   }

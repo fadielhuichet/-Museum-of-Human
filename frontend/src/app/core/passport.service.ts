@@ -1,6 +1,8 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
+import { ToastService } from './toast.service';
 import { PassportSummary } from '../models/museum.models';
 
 interface GuestPassportState {
@@ -13,6 +15,8 @@ interface GuestPassportState {
 export class PassportService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly guestKey = 'humanity2046_guest_passport';
 
   private readonly _serverPassport = signal<PassportSummary | null>(null);
@@ -33,10 +37,11 @@ export class PassportService {
       : this._guestState().visitedExhibitionIds
   );
 
+  // Only signed-in users can save/hold favorites
   readonly favoriteInventionIds = computed(() =>
     this.auth.isAuthenticated()
       ? (this._serverPassport()?.favoriteInventionIds ?? [])
-      : this._guestState().favoriteInventionIds
+      : []
   );
 
   constructor() {
@@ -60,19 +65,24 @@ export class PassportService {
     const guest = this._guestState();
     const hasGuestActivity =
       guest.visitedInventionIds.length > 0 ||
-      guest.visitedExhibitionIds.length > 0 ||
-      guest.favoriteInventionIds.length > 0;
+      guest.visitedExhibitionIds.length > 0;
 
     if (hasGuestActivity) {
-      this.http.post<PassportSummary>('/api/passport/sync', guest).subscribe({
-        next: (p) => {
-          this._serverPassport.set(p);
-          const empty = { visitedInventionIds: [], visitedExhibitionIds: [], favoriteInventionIds: [] };
-          this._guestState.set(empty);
-          localStorage.setItem(this.guestKey, JSON.stringify(empty));
-        },
-        error: () => this.refresh()
-      });
+      this.http
+        .post<PassportSummary>('/api/passport/sync', {
+          visitedInventionIds: guest.visitedInventionIds,
+          visitedExhibitionIds: guest.visitedExhibitionIds,
+          favoriteInventionIds: []
+        })
+        .subscribe({
+          next: (p) => {
+            this._serverPassport.set(p);
+            const empty = { visitedInventionIds: [], visitedExhibitionIds: [], favoriteInventionIds: [] };
+            this._guestState.set(empty);
+            localStorage.setItem(this.guestKey, JSON.stringify(empty));
+          },
+          error: () => this.refresh()
+        });
     } else {
       this.refresh();
     }
@@ -111,24 +121,25 @@ export class PassportService {
   }
 
   toggleFavorite(inventionId: number) {
-    if (this.auth.isAuthenticated()) {
-      this.http.post<PassportSummary>(`/api/passport/favorite/${inventionId}`, {}).subscribe({
-        next: (p) => this._serverPassport.set(p)
-      });
-    } else {
-      const cur = this._guestState();
-      const exists = cur.favoriteInventionIds.includes(inventionId);
-      this.saveGuest({
-        ...cur,
-        favoriteInventionIds: exists
-          ? cur.favoriteInventionIds.filter((id) => id !== inventionId)
-          : [...cur.favoriteInventionIds, inventionId]
-      });
+    if (!this.auth.isAuthenticated()) {
+      this.toast.show('Sign in to save inventions to your favorites.', 'pink');
+      this.router.navigate(['/auth'], { queryParams: { reason: 'favorite' } });
+      return;
     }
+    const wasFavorite = this.isFavorite(inventionId);
+    this.http.post<PassportSummary>(`/api/passport/favorite/${inventionId}`, {}).subscribe({
+      next: (p) => {
+        this._serverPassport.set(p);
+        this.toast.show(
+          wasFavorite ? 'Removed from Favorites' : 'Saved to Favorites',
+          wasFavorite ? 'pink' : 'cyan'
+        );
+      }
+    });
   }
 
   isFavorite(inventionId: number): boolean {
-    return this.favoriteInventionIds().includes(inventionId);
+    return this.auth.isAuthenticated() && this.favoriteInventionIds().includes(inventionId);
   }
 
   isVisitedInvention(inventionId: number): boolean {

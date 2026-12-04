@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, Bot, X, Send, BookOpen, ArrowUpRight } from 'lucide-angular';
@@ -192,6 +192,13 @@ export class AiCuratorDrawerComponent {
         this.submitQuestion(pre);
       }
     });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.ui.open()) {
+      this.ui.closeDrawer();
+    }
   }
 
   submitQuestion(raw: string) {
