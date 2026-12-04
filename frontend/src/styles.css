@@ -102,3 +102,17 @@ main > *:not(router-outlet) {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+/* Highlight HTML DOM gameplay elements while Pingu Game is active */
+html.pingu-game-active [data-game-platform] {
+  outline: 1.5px dashed rgba(0, 245, 255, 0.55);
+  outline-offset: 2px;
+}
+
+html.pingu-game-active [data-game-ladder] {
+  outline: 1.5px solid rgba(139, 92, 246, 0.8);
+}
+
+html.pingu-game-active [data-game-bounce] {
+  outline: 1.5px solid rgba(255, 46, 147, 0.85);
+}

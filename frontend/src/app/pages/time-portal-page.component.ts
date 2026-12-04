@@ -1,5 +1,5 @@
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideAngularModule, Clock, Filter, ArrowUpRight, Sparkles, X } from 'lucide-angular';
 import { MuseumApiService } from '../core/museum-api.service';
 import { resolveInventionImage } from '../core/museum-media';
@@ -26,6 +26,23 @@ import { EraBadgeComponent } from '../shared/era-badge.component';
           to <span class="font-semibold text-[#FF2E93]">imagined 2046 scenarios (2026–2046)</span>.
         </p>
       </div>
+
+      <!-- Pingu Past World Arrival Banner -->
+      @if (fromPingu()) {
+        <div class="cyber-glass mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#00F5FF]/50 p-4 sm:px-6">
+          <div class="flex items-center gap-3">
+            <span class="rounded-lg border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#00F5FF]">
+              PINGU // PAST WORLD
+            </span>
+            <p class="text-xs text-[#F1F5F9] sm:text-sm">
+              Pingu fell through the Time Rift and opened the <span class="font-semibold text-[#00F5FF]">2006–2025 Historical World</span>!
+            </p>
+          </div>
+          <a routerLink="/" class="font-mono text-xs font-semibold text-[#FF2E93] hover:underline">
+            ← RETURN TO 2046
+          </a>
+        </div>
+      }
 
       <!-- Controls -->
       <div class="cyber-glass mt-8 rounded-2xl border border-white/10 p-5 sm:p-6">
@@ -258,6 +275,7 @@ import { EraBadgeComponent } from '../shared/era-badge.component';
 })
 export class TimePortalPageComponent implements OnInit {
   private readonly api = inject(MuseumApiService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly ClockIcon = Clock;
   readonly FilterIcon = Filter;
@@ -278,6 +296,7 @@ export class TimePortalPageComponent implements OnInit {
   readonly maxYear = signal(2046);
   readonly selectedExactYear = signal(0);
   readonly selectedEvent = signal<TimelineEvent | null>(null);
+  readonly fromPingu = signal(false);
 
   readonly filteredEvents = computed(() =>
     this.events().filter((ev) => {
@@ -290,6 +309,14 @@ export class TimePortalPageComponent implements OnInit {
   );
 
   ngOnInit() {
+    this.route.queryParamMap.subscribe((params) => {
+      const era = params.get('era');
+      if (era === 'HISTORICAL_FACT' || era === 'FICTIONAL_FUTURE') {
+        this.selectedEra.set(era);
+      }
+      this.fromPingu.set(params.get('from') === 'pingu');
+    });
+
     this.api.getCategories().subscribe({
       next: (cats) => this.categories.set(cats)
     });
