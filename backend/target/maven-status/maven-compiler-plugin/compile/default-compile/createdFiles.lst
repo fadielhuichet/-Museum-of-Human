@@ -1,5 +1,6 @@
 com\nuitinfo\humanity2046\dto\ApiDtos$PassportSummaryResponse.class
 com\nuitinfo\humanity2046\service\AuthService.class
+com\nuitinfo\humanity2046\controller\DetectiveController$DetectiveResponse.class
 com\nuitinfo\humanity2046\repository\ExhibitionRepository.class
 com\nuitinfo\humanity2046\domain\DataNature.class
 com\nuitinfo\humanity2046\domain\TimelineEvent.class
@@ -10,11 +11,13 @@ com\nuitinfo\humanity2046\dto\ApiDtos$InventionCardDto.class
 com\nuitinfo\humanity2046\domain\FutureScenario.class
 com\nuitinfo\humanity2046\domain\Badge.class
 com\nuitinfo\humanity2046\dto\ApiDtos$CuratorCitation.class
+com\nuitinfo\humanity2046\controller\DetectiveController$DetectiveRequest.class
 com\nuitinfo\humanity2046\domain\Exhibition.class
 com\nuitinfo\humanity2046\domain\QuizQuestion.class
 com\nuitinfo\humanity2046\controller\CuratorController.class
 com\nuitinfo\humanity2046\Humanity2046Application.class
 com\nuitinfo\humanity2046\controller\AdminController.class
+com\nuitinfo\humanity2046\controller\DetectiveController.class
 com\nuitinfo\humanity2046\dto\ApiDtos$CuratorAskRequest.class
 com\nuitinfo\humanity2046\domain\VisitorActivity.class
 com\nuitinfo\humanity2046\domain\EraType.class
@@ -41,6 +44,7 @@ com\nuitinfo\humanity2046\repository\ImpactIndicatorRepository.class
 com\nuitinfo\humanity2046\config\JwtAuthenticationFilter.class
 com\nuitinfo\humanity2046\service\CuratorService.class
 com\nuitinfo\humanity2046\controller\AuthController.class
+com\nuitinfo\humanity2046\controller\DetectiveController$ChatMsg.class
 com\nuitinfo\humanity2046\domain\TimeCapsuleMessage.class
 com\nuitinfo\humanity2046\seed\MuseumDataInitializer.class
 com\nuitinfo\humanity2046\service\PassportService.class

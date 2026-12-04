@@ -7,9 +7,11 @@ import {
   Bookmark,
   ShieldCheck,
   User,
-  LogOut
+  LogOut,
+  Bot
 } from 'lucide-angular';
 import { AuthService } from '../core/auth.service';
+import { DetectiveUiService } from '../core/detective-ui.service';
 import { PassportService } from '../core/passport.service';
 import { LogoComponent } from './logo.component';
 
@@ -77,6 +79,14 @@ import { LogoComponent } from './logo.component';
 
         <!-- Account / Admin -->
         <div class="hidden items-center gap-2 lg:flex">
+          <button
+            type="button"
+            (click)="detectiveUi.openInterrogation()"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[#FF2E93]/60 bg-[#FF2E93]/15 px-3 py-1.5 font-mono text-xs font-semibold text-[#FF2E93] shadow-[0_0_16px_-4px_rgba(255,46,147,0.5)] transition hover:bg-[#FF2E93] hover:text-[#08080D]">
+            <lucide-icon [img]="BotIcon" class="h-3.5 w-3.5" />
+            ANTI-IA CHAT
+          </button>
+
           @if (auth.isAdmin()) {
             <a
               routerLink="/admin"
@@ -151,6 +161,14 @@ import { LogoComponent } from './logo.component';
                  class="rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-widest text-[#FF2E93] hover:bg-[#11111B]">ADMIN CONSOLE</a>
             }
 
+            <button
+              type="button"
+              (click)="detectiveUi.openInterrogation(); mobileOpen.set(false)"
+              class="mt-1 inline-flex items-center gap-2 rounded-lg border border-[#FF2E93]/50 bg-[#FF2E93]/15 px-3.5 py-2.5 text-left font-mono text-xs font-semibold text-[#FF2E93]">
+              <lucide-icon [img]="BotIcon" class="h-4 w-4" />
+              DÉTECTIVE ANTI-IA (QWEN 2.5)
+            </button>
+
             <div class="mt-2 border-t border-white/10 pt-2">
               @if (auth.isAuthenticated()) {
                 <button
@@ -175,6 +193,7 @@ import { LogoComponent } from './logo.component';
 export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly passport = inject(PassportService);
+  readonly detectiveUi = inject(DetectiveUiService);
 
   readonly MenuIcon = Menu;
   readonly XIcon = X;
@@ -182,6 +201,7 @@ export class NavbarComponent {
   readonly ShieldIcon = ShieldCheck;
   readonly UserIcon = User;
   readonly LogOutIcon = LogOut;
+  readonly BotIcon = Bot;
 
   readonly mobileOpen = signal(false);
 }

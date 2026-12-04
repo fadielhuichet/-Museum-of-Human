@@ -59,7 +59,7 @@ public class SecurityConfig {
                     "/api/badges/**",
                     "/api/capsule/**"
                 ).permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/curator/ask", "/api/capsule").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/curator/ask", "/api/capsule", "/api/detective/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )

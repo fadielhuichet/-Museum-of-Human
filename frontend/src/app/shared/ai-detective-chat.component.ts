@@ -1,8 +1,8 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   LucideAngularModule,
-  Search,
   ShieldAlert,
   X,
   Send,
@@ -10,8 +10,10 @@ import {
   Cpu,
   UserCheck,
   HelpCircle,
-  Sparkles
+  Sparkles,
+  Loader2
 } from 'lucide-angular';
+import { DetectiveUiService } from '../core/detective-ui.service';
 
 interface DetectiveMessage {
   sender: 'detective' | 'visitor';
@@ -30,6 +32,15 @@ interface TurnTelemetry {
   delta: number;
 }
 
+interface DetectiveApiResponse {
+  reply: string;
+  suspicion: number;
+  verdict: 'HUMAN' | 'AI' | 'UNCERTAIN' | null;
+  clues: string[];
+  model: string;
+  fallback: boolean;
+}
+
 type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
 
 @Component({
@@ -38,32 +49,16 @@ type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
   imports: [FormsModule, LucideAngularModule],
   template: `
     <div data-pg-ignore>
-      <!-- Floating Trigger Button (bottom-left, away from Pingu toggle on bottom-right) -->
-      @if (!open()) {
-        <button
-          type="button"
-          (click)="openInterrogation()"
-          class="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-[#FF2E93]/70 bg-[#0D0E18]/95 px-4 py-2.5 font-mono text-xs font-bold tracking-[0.1em] text-[#F1F5F9] shadow-[0_0_24px_-4px_rgba(255,46,147,0.55)] backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#00F5FF] hover:text-[#00F5FF]">
-          <span class="relative flex h-2.5 w-2.5">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF2E93] opacity-75"></span>
-            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF2E93]"></span>
-          </span>
-          <lucide-icon [img]="SearchIcon" class="h-4 w-4 text-[#00F5FF]" />
-          <span>DÉTECTIVE ANTI-IA</span>
-        </button>
-      }
-
-      <!-- Interrogation Modal / Drawer -->
-      @if (open()) {
+      @if (ui.open()) {
         <div
-          class="fixed inset-0 z-50 flex items-end justify-start bg-[#08080D]/70 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4"
+          class="fixed inset-0 z-50 flex items-end justify-center bg-[#08080D]/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           (click)="quitInterrogation()"
           role="dialog"
           aria-modal="true"
           aria-label="Interrogatoire Anti-IA">
           <section
             (click)="$event.stopPropagation()"
-            class="flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#00F5FF]/45 bg-[#0A0B14] text-[#F1F5F9] shadow-[0_0_50px_-10px_rgba(0,245,255,0.45)] sm:h-[640px] sm:rounded-2xl">
+            class="flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#00F5FF]/45 bg-[#0A0B14] text-[#F1F5F9] shadow-[0_0_50px_-10px_rgba(0,245,255,0.45)] sm:h-[650px] sm:rounded-2xl">
             <!-- Header -->
             <header class="flex items-center justify-between gap-3 border-b border-white/10 bg-[#11111B]/95 px-5 py-3.5">
               <div class="flex items-center gap-3">
@@ -71,12 +66,15 @@ type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
                   <lucide-icon [img]="ShieldAlertIcon" class="h-5 w-5" />
                 </div>
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h2 class="font-display text-sm font-bold tracking-wide text-[#F1F5F9]">
                       INSPECTEUR TURING-09
                     </h2>
                     <span class="rounded-full border border-[#00F5FF]/40 bg-[#00F5FF]/10 px-2 py-0.5 font-mono text-[10px] text-[#00F5FF]">
                       {{ visitorTurns() }}/{{ maxTurns }} RÉPONSES
+                    </span>
+                    <span class="rounded-full border border-[#8B5CF6]/50 bg-[#8B5CF6]/15 px-2 py-0.5 font-mono text-[10px] text-[#8B5CF6]">
+                      {{ activeModel() }}
                     </span>
                   </div>
                   <p class="font-mono text-[11px] text-[#94A3B8]">
@@ -136,6 +134,15 @@ type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
                     </div>
                   </div>
                 }
+              }
+
+              @if (loading()) {
+                <div class="flex justify-start">
+                  <div class="inline-flex items-center gap-2.5 rounded-2xl rounded-bl-sm border border-[#8B5CF6]/40 bg-[#11111B] px-4 py-2.5 font-mono text-xs text-[#94A3B8]">
+                    <lucide-icon [img]="LoaderIcon" class="h-3.5 w-3.5 animate-spin text-[#00F5FF]" />
+                    <span>Inspecteur Turing-09 ({{ activeModel() }}) analyse ta réponse...</span>
+                  </div>
+                </div>
               }
 
               <!-- Final Verdict Card -->
@@ -215,12 +222,13 @@ type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
                     [(ngModel)]="draft"
                     name="detectiveAnswer"
                     (paste)="onPaste()"
+                    [disabled]="loading()"
                     placeholder="Réponds à l'inspecteur (ou tente de le piéger avec une IA)..."
                     autocomplete="off"
-                    class="w-full bg-transparent text-sm text-[#F1F5F9] placeholder-[#64748B] focus:outline-none" />
+                    class="w-full bg-transparent text-sm text-[#F1F5F9] placeholder-[#64748B] focus:outline-none disabled:opacity-60" />
                   <button
                     type="submit"
-                    [disabled]="!draft().trim()"
+                    [disabled]="loading() || !draft().trim()"
                     aria-label="Envoyer la réponse"
                     class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FF2E93] text-[#08080D] transition hover:bg-[#00F5FF] disabled:opacity-40">
                     <lucide-icon [img]="SendIcon" class="h-4 w-4" />
@@ -239,9 +247,11 @@ type VerdictType = 'HUMAN' | 'AI' | 'UNCERTAIN';
   `
 })
 export class AiDetectiveChatComponent {
+  private readonly http = inject(HttpClient);
+  readonly ui = inject(DetectiveUiService);
+
   @ViewChild('scrollBox') scrollBox?: ElementRef<HTMLDivElement>;
 
-  readonly SearchIcon = Search;
   readonly ShieldAlertIcon = ShieldAlert;
   readonly XIcon = X;
   readonly SendIcon = Send;
@@ -250,11 +260,13 @@ export class AiDetectiveChatComponent {
   readonly UserCheckIcon = UserCheck;
   readonly HelpCircleIcon = HelpCircle;
   readonly SparklesIcon = Sparkles;
+  readonly LoaderIcon = Loader2;
 
   readonly maxTurns = 6;
 
-  readonly open = signal(false);
   readonly draft = signal('');
+  readonly loading = signal(false);
+  readonly activeModel = signal('qwen2.5:3b');
   readonly suspicion = signal(52);
   readonly messages = signal<DetectiveMessage[]>([]);
   readonly verdict = signal<{ type: VerdictType; title: string; summary: string; clues: string[] } | null>(null);
@@ -272,25 +284,26 @@ export class AiDetectiveChatComponent {
   private lastPromptAt = Date.now();
   private telemetry: TurnTelemetry[] = [];
   private anchorSnippet = '';
-  private claimedNoCoffee = false;
   private claimedCoffee = false;
+  private claimedTired = false;
+
+  constructor() {
+    effect(() => {
+      if (this.ui.open() && this.messages().length === 0) {
+        this.restart();
+      }
+    });
+  }
 
   @HostListener('window:keydown.escape')
   onEsc() {
-    if (this.open()) {
+    if (this.ui.open()) {
       this.quitInterrogation();
     }
   }
 
-  openInterrogation() {
-    this.open.set(true);
-    if (this.messages().length === 0) {
-      this.restart();
-    }
-  }
-
   quitInterrogation() {
-    this.open.set(false);
+    this.ui.closeInterrogation();
   }
 
   onPaste() {
@@ -299,12 +312,14 @@ export class AiDetectiveChatComponent {
 
   restart() {
     this.draft.set('');
+    this.loading.set(false);
+    this.activeModel.set('qwen2.5:3b');
     this.suspicion.set(52);
     this.verdict.set(null);
     this.telemetry = [];
     this.anchorSnippet = '';
-    this.claimedNoCoffee = false;
     this.claimedCoffee = false;
+    this.claimedTired = false;
     this.pasteDetectedThisTurn = false;
     this.lastPromptAt = Date.now();
     this.messages.set([
@@ -322,7 +337,7 @@ export class AiDetectiveChatComponent {
 
   submitAnswer() {
     const raw = this.draft().trim();
-    if (!raw || this.verdict()) return;
+    if (!raw || this.verdict() || this.loading()) return;
 
     const now = Date.now();
     const elapsedMs = Math.max(200, now - this.lastPromptAt);
@@ -335,21 +350,102 @@ export class AiDetectiveChatComponent {
 
     const analysis = this.analyzeTurn(raw, elapsedMs, pasted, turnNum);
     this.telemetry.push(analysis);
+    const heuristicSuspicion = Math.max(5, Math.min(98, this.suspicion() + analysis.delta));
 
-    const nextSuspicion = Math.max(5, Math.min(98, this.suspicion() + analysis.delta));
-    this.suspicion.set(nextSuspicion);
+    const telemetryNotes = [
+      pasted ? `COPIER-COLLER détecté (${raw.length} car.)` : '',
+      `Temps de réponse: ${(elapsedMs / 1000).toFixed(1)}s (${raw.length} car.)`,
+      ...analysis.aiSignals.map((s) => `Signal IA: ${s}`),
+      ...analysis.humanSignals.map((s) => `Signal humain: ${s}`)
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
+    const history = this.messages().map((m) => ({
+      role: m.sender === 'visitor' ? 'user' : 'assistant',
+      content: m.text
+    }));
+
+    this.loading.set(true);
+    this.scrollToBottom();
+
+    this.http
+      .post<DetectiveApiResponse>('/api/detective/chat', {
+        history,
+        turn: turnNum,
+        maxTurns: this.maxTurns,
+        currentSuspicion: heuristicSuspicion,
+        telemetryNotes
+      })
+      .subscribe({
+        next: (res) => {
+          this.loading.set(false);
+          if (!res || res.fallback || !res.reply) {
+            this.handleFallback(raw, analysis, heuristicSuspicion, turnNum);
+            return;
+          }
+
+          this.activeModel.set(res.model || 'qwen2.5:3b');
+          const finalSuspicion = Math.max(5, Math.min(98, res.suspicion));
+          this.suspicion.set(finalSuspicion);
+
+          if (turnNum >= this.maxTurns) {
+            this.messages.update((list) => [
+              ...list,
+              { sender: 'detective', tag: 'TURING-09 // CLÔTURE DU DOSSIER', text: res.reply }
+            ]);
+            const vType: VerdictType =
+              res.verdict === 'HUMAN' || res.verdict === 'AI' || res.verdict === 'UNCERTAIN'
+                ? res.verdict
+                : finalSuspicion >= 65
+                  ? 'AI'
+                  : finalSuspicion <= 38
+                    ? 'HUMAN'
+                    : 'UNCERTAIN';
+            this.buildVerdictCard(vType, finalSuspicion, res.clues);
+          } else {
+            this.messages.update((list) => [
+              ...list,
+              {
+                sender: 'detective',
+                tag: `TURING-09 // QUESTION ${turnNum + 1}/${this.maxTurns}`,
+                text: res.reply
+              }
+            ]);
+            this.lastPromptAt = Date.now();
+          }
+          this.scrollToBottom();
+        },
+        error: () => {
+          this.loading.set(false);
+          this.handleFallback(raw, analysis, heuristicSuspicion, turnNum);
+        }
+      });
+  }
+
+  private handleFallback(raw: string, analysis: TurnTelemetry, heuristicSuspicion: number, turnNum: number) {
+    this.activeModel.set('mode local');
+    this.suspicion.set(heuristicSuspicion);
 
     if (turnNum >= this.maxTurns) {
-      this.concludeInvestigation();
+      this.messages.update((list) => [
+        ...list,
+        {
+          sender: 'detective',
+          tag: 'TURING-09 // CLÔTURE DU DOSSIER',
+          text: 'Interrogatoire terminé. Voici mon rapport final et mes pièces à conviction.'
+        }
+      ]);
+      const vType: VerdictType = heuristicSuspicion >= 65 ? 'AI' : heuristicSuspicion <= 38 ? 'HUMAN' : 'UNCERTAIN';
+      this.buildVerdictCard(vType, heuristicSuspicion, []);
     } else {
-      const reply = this.buildFollowUp(raw, analysis, turnNum);
+      const reply = this.buildFallbackFollowUp(raw, analysis, turnNum);
       this.messages.update((list) => [
         ...list,
         { sender: 'detective', tag: `TURING-09 // QUESTION ${turnNum + 1}/${this.maxTurns}`, text: reply }
       ]);
       this.lastPromptAt = Date.now();
     }
-
     this.scrollToBottom();
   }
 
@@ -359,7 +455,6 @@ export class AiDetectiveChatComponent {
     const humanSignals: string[] = [];
     let delta = 0;
 
-    // 1. Telemetry: Paste & ultra-fast long responses
     if (pasted && text.length > 35) {
       delta += 22;
       aiSignals.push(`Copier-coller détecté au tour ${turn} (${text.length} car.)`);
@@ -372,7 +467,6 @@ export class AiDetectiveChatComponent {
       delta -= 4;
     }
 
-    // 2. Classic LLM phrases & over-politeness (FR + EN)
     const aiPatterns: [RegExp, string][] = [
       [/\b(en tant qu['’](ia|intelligence artificielle|humain|être humain)|as an (ai|human))\b/i, 'Formule typique « En tant que… »'],
       [/\b(bien sûr|absolument|certainement|toutefois|néanmoins|cependant|par ailleurs|en conclusion|en résumé|il est important de noter|n'hésitez pas)\b/i, 'Connecteurs académiques de LLM'],
@@ -387,13 +481,11 @@ export class AiDetectiveChatComponent {
       }
     }
 
-    // Long polished essay without any informal touch
     if (text.length > 180 && /^[A-ZÀÂÉÈÊËÎÏÔÙÛÜÇ]/.test(text) && /[.!?]$/.test(text) && !/[;:!?]{2,}/.test(text)) {
       delta += 8;
       aiSignals.push('Paragraphe trop propre et calibré');
     }
 
-    // 3. Human tells: slang, spontaneity, lowercase, messy punctuation, sensory details
     const humanPatterns: [RegExp, string][] = [
       [/\b(mdr|ptdr|jsp|tkt|bah|ouais|nan|bof|genre|franchement|ouf|wsh|sah|grave|carrément|euh|lol|idk|wtf)\b/i, 'Tics de langage humains spontanés'],
       [/\b(flemme|fatigué|fatigue|dodo|dormir|café|pizza|dos|faim|nuit|matin|galère|bug)\b/i, 'Ancrage physique / fatigue réelle'],
@@ -412,7 +504,6 @@ export class AiDetectiveChatComponent {
       humanSignals.push('Frappe directe sans majuscule ni chichi');
     }
 
-    // 4. Contradiction / evasion checks
     if (/\b(café|espresso|cappuccino)\b/i.test(lower) && !/\b(pas|jamais|déteste|sans)\b/i.test(lower)) {
       this.claimedCoffee = true;
     }
@@ -421,19 +512,16 @@ export class AiDetectiveChatComponent {
       aiSignals.push('Contradiction sur ta consommation de café');
     }
     if (/\b(fatigué|crevé|sommeil)\b/i.test(lower)) {
-      this.claimedNoCoffee = true;
+      this.claimedTired = true;
     }
-    if (this.claimedNoCoffee && text.length > 210) {
+    if (this.claimedTired && text.length > 210) {
       delta += 10;
       aiSignals.push('Prétend être épuisé mais rédige un roman');
     }
-
     if (text.length < 4) {
       delta += 6;
-      aiSignals.push('Réponse laconique suspecte (esquive ?)');
+      aiSignals.push('Réponse laconique suspecte');
     }
-
-    // Capture a short anchor from Turn 1
     if (turn === 1) {
       this.anchorSnippet = text.replace(/\s+/g, ' ').slice(0, 48);
     }
@@ -441,114 +529,67 @@ export class AiDetectiveChatComponent {
     return { text, charCount: text.length, elapsedMs, pasted, aiSignals, humanSignals, delta };
   }
 
-  private buildFollowUp(raw: string, a: TurnTelemetry, turn: number): string {
-    const quip = this.pickQuip(raw, a);
+  private buildFallbackFollowUp(raw: string, a: TurnTelemetry, turn: number): string {
+    const quip = a.pasted
+      ? 'Tiens donc… un joli Ctrl+V tout chaud. Tu demandes de l’aide à un collègue en silicium ?'
+      : a.aiSignals.length > 0
+        ? 'Ton style sent le GPU tiède à plein nez…'
+        : a.humanSignals.length > 0
+          ? 'Hmm. C’est suffisamment chaotique pour me faire douter… mais je ne lâche rien.'
+          : raw.length < 8
+            ? 'Réponse ultra-courte pour ne pas te trahir ? Malin.'
+            : 'Noté dans le dossier.';
 
     if (turn === 1) {
-      return (
-        `${quip}\n\n` +
-        'Question 2/6 : Une IA sait très bien inventer une journée crédible. ' +
-        "Décris-moi une odeur que tu ne supportes vraiment pas, ou le bruit le plus agaçant autour de toi en ce moment — en une phrase brute, sans me faire une dissertation."
-      );
+      return `${quip}\n\nQuestion 2/6 : Décris-moi une odeur que tu détestes vraiment, ou le bruit le plus agaçant autour de toi — sans me faire une dissertation.`;
     }
-
     if (turn === 2) {
-      return (
-        `${quip}\n\n` +
-        'Question 3/6 : Test de sabotage. Écris-moi une phrase volontairement absurde ou avec une vraie faute de frappe naturelle, ' +
-        'pour voir si ton correcteur interne ou ta politesse algorithmique t’en empêche.'
-      );
+      return `${quip}\n\nQuestion 3/6 : Écris-moi une phrase volontairement absurde ou avec une faute naturelle, pour voir si ton filtre de politesse t’en empêche.`;
     }
-
     if (turn === 3) {
-      const ref = this.anchorSnippet ? `« ${this.anchorSnippet}${this.anchorSnippet.length >= 48 ? '…' : ''} »` : 'ta première réponse';
-      return (
-        `${quip}\n\n` +
-        `Question 4/6 : Je garde un œil sur ${ref}. ` +
-        "Si tu devais expliquer à un robot ce que ça fait d'avoir une énorme flemme un dimanche soir, tu lui dirais quoi ?"
-      );
+      const ref = this.anchorSnippet ? `« ${this.anchorSnippet}… »` : 'ta première réponse';
+      return `${quip}\n\nQuestion 4/6 : Je garde un œil sur ${ref}. Comment expliquerais-tu à un robot ce que ça fait d'avoir la flemme un dimanche soir ?`;
     }
-
     if (turn === 4) {
-      return (
-        `${quip}\n\n` +
-        'Question 5/6 : Admettons une seconde que tu SOIS une IA qui essaie de se faire passer pour un humain fatigué. ' +
-        'Quelle serait la pire erreur que commettrait une IA à ta place ici ?'
-      );
+      return `${quip}\n\nQuestion 5/6 : Si tu ÉTAIS une IA qui essaie d'imiter un humain fatigué, quelle serait sa pire erreur ici ?`;
     }
-
-    return (
-      `${quip}\n\n` +
-      'Question 6/6 (Dernière chance) : Mon dossier est presque bouclé. ' +
-      'Balance-moi une dernière pensée ou un aveu qu’aucun modèle de langage bien élevé n’oserait générer.'
-    );
+    return `${quip}\n\nQuestion 6/6 : Dernière chance — balance un aveu qu’aucun LLM bien élevé n’oserait générer.`;
   }
 
-  private pickQuip(raw: string, a: TurnTelemetry): string {
-    if (a.pasted) {
-      return 'Tiens donc… un joli Ctrl+V tout chaud. Tu copies-colles tes propres pensées maintenant, ou tu demandes de l’aide à un collègue en silicium ?';
-    }
-    if (a.aiSignals.some((s) => s.includes('liste à puces') || s.includes('Markdown'))) {
-      return 'Des puces ou du Markdown dans un interrogatoire ? Personne ne parle comme un compte-rendu de réunion à 3h du matin.';
-    }
-    if (a.aiSignals.some((s) => s.includes('Connecteurs') || s.includes('En tant que'))) {
-      return '« Cependant / Bien sûr / En tant que »… Ton style sent le GPU tiède à plein nez.';
-    }
-    if (a.aiSignals.some((s) => s.includes('Contradiction'))) {
-      return 'Alerte incohérence ! Ta mémoire à court terme vient de glisser sur une peau de banane.';
-    }
-    if (a.humanSignals.length > 0 && a.aiSignals.length === 0) {
-      return 'Hmm. C’est suffisamment chaotique et spontané pour me faire douter de mes propres soupçons… mais je ne lâche rien.';
-    }
-    if (raw.length < 8) {
-      return 'Réponse ultra-courte pour ne pas te trahir ? Malin. Ou alors ton quota de tokens est bas.';
-    }
-    return 'Noté dans le dossier. Soit tu es humain, soit tu es un modèle très bien entraîné à imiter l’improvisation.';
-  }
-
-  private concludeInvestigation() {
-    const s = this.suspicion();
+  private buildVerdictCard(type: VerdictType, score: number, modelClues: string[]) {
     const allAi = [...new Set(this.telemetry.flatMap((t) => t.aiSignals))];
     const allHuman = [...new Set(this.telemetry.flatMap((t) => t.humanSignals))];
     const pasteCount = this.telemetry.filter((t) => t.pasted).length;
 
-    let type: VerdictType = 'UNCERTAIN';
     let title = 'VERDICT : DOUTE RAISONNABLE (INDÉTERMINÉ)';
     let summary =
-      `Indice de soupçon final : ${s}%. Honnêtement, tu m'as fait douter jusqu'au bout. ` +
-      "Tu mélanges des réflexes bien humains avec des tournures ou un rythme qui rappellent une machine. Je garde ton dossier ouvert — mais je te laisse passer.";
+      `Indice de soupçon final : ${score}%. Honnêtement, tu m'as fait douter jusqu'au bout. ` +
+      "Tu mélanges des réflexes humains avec des tournures ou un rythme qui rappellent une machine.";
 
-    if (s >= 65) {
-      type = 'AI';
+    if (type === 'AI') {
       title = 'VERDICT : IA DÉMASQUÉE !';
       summary =
-        `Indice de soupçon final : ${s}%. Alerte rouge dans les archives de 2046 ! ` +
-        'Tes réponses sont trop propres, trop structurées ou trop rapides pour être honnêtes. Bien tenté, mais Inspecteur Turing-09 ne se laisse pas berner si facilement.';
-    } else if (s <= 38) {
-      type = 'HUMAN';
+        `Indice de soupçon final : ${score}%. Alerte rouge dans les archives de 2046 ! ` +
+        'Tes réponses trahissent une patte algorithmique trop lisse ou assistée.';
+    } else if (type === 'HUMAN') {
       title = 'VERDICT : HUMAIN CONFIRMÉ';
       summary =
-        `Indice de soupçon final : ${s}%. C'est bon, tu m'as convaincu : aucun algorithme sain d'esprit n'improviserait avec autant d'imperfections naturelles. ` +
-        'Accès accordé au musée HUMANITY 2046 !';
+        `Indice de soupçon final : ${score}%. C'est bon, tu m'as convaincu : aucun algorithme n'improviserait avec autant d'imperfections naturelles. Accès accordé !`;
     }
 
-    const clues: string[] = [];
-    if (pasteCount > 0) clues.push(`${pasteCount} copier-coller détecté(s) pendant l'interrogatoire.`);
-    allAi.slice(0, 3).forEach((c) => clues.push(`Signal IA : ${c}.`));
-    allHuman.slice(0, 3).forEach((c) => clues.push(`Signal humain : ${c}.`));
+    const clues = [...modelClues];
+    if (pasteCount > 0 && !clues.some((c) => c.toLowerCase().includes('copier'))) {
+      clues.unshift(`${pasteCount} copier-coller détecté(s) pendant l'interrogatoire.`);
+    }
     if (clues.length === 0) {
-      clues.push('Rythme de frappe et longueur des réponses dans la zone grise statistique.');
+      allAi.slice(0, 2).forEach((c) => clues.push(`Signal IA : ${c}.`));
+      allHuman.slice(0, 2).forEach((c) => clues.push(`Signal humain : ${c}.`));
+    }
+    if (clues.length === 0) {
+      clues.push('Rythme de frappe et style dans la zone grise statistique.');
     }
 
     this.verdict.set({ type, title, summary, clues });
-    this.messages.update((list) => [
-      ...list,
-      {
-        sender: 'detective',
-        tag: 'TURING-09 // CLÔTURE DU DOSSIER',
-        text: 'Interrogatoire terminé. Voici mon rapport final et mes pièces à conviction.'
-      }
-    ]);
   }
 
   private scrollToBottom() {

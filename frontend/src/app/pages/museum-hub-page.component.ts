@@ -116,8 +116,17 @@ import { Exhibition } from '../models/museum.models';
                 <p class="mt-3 line-clamp-2 max-w-xl text-xs leading-relaxed text-[#94A3B8]">
                   {{ room.atmosphereSummary }}
                 </p>
-                <div class="mt-5 inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#00F5FF]">
-                  ENTER EXHIBITION ROOM <lucide-icon [img]="ArrowIcon" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span class="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#00F5FF]">
+                    ENTER EXHIBITION ROOM <lucide-icon [img]="ArrowIcon" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                  <button
+                    type="button"
+                    [attr.data-3d-src]="getRoomImage(room)"
+                    [attr.data-3d-alt]="room.title"
+                    class="relative z-20 rounded-lg border border-[#8B5CF6]/60 bg-[#08080D]/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#8B5CF6] transition hover:border-[#00F5FF] hover:text-[#00F5FF]">
+                    3D OBJECT
+                  </button>
                 </div>
               </div>
             </a>
